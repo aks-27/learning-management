@@ -1,0 +1,103 @@
+<div class="container">
+  <div class="top-nav">
+    <a routerLink="/admin" class="btn btn-secondary btn-sm">&larr; Back to Manage Exams</a>
+  </div>
+
+  <div class="card" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <ng-container *ngIf="!loading && exam">
+    <div class="page-header">
+      <div>
+        <h1>{{ exam.title }} — Questions</h1>
+        <p>Configure 4 multiple-choice options, correct answer, and marks per question.</p>
+      </div>
+      <span class="badge" [ngClass]="exam.isPublished ? 'badge-success' : 'badge-warning'">
+        {{ exam.isPublished ? 'Published' : 'Draft' }} &bull; {{ questions.length }} Questions
+      </span>
+    </div>
+
+    <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+    <div class="alert alert-success" *ngIf="successMsg">{{ successMsg }}</div>
+
+    <!-- Add / Edit Question Form -->
+    <div class="card q-form-card">
+      <div class="panel-header">
+        <h2>{{ editingQuestionId ? 'Edit Question' : 'Add New Question' }}</h2>
+        <button *ngIf="editingQuestionId" type="button" class="btn btn-secondary btn-sm" (click)="cancelEdit()">
+          Cancel Edit
+        </button>
+      </div>
+
+      <form [formGroup]="questionForm" (ngSubmit)="saveQuestion()">
+        <div class="form-group">
+          <label for="qText">Question Text</label>
+          <textarea id="qText" rows="2" formControlName="text" placeholder="Enter question prompt..."></textarea>
+        </div>
+
+        <div class="options-grid" formArrayName="options">
+          <div class="form-group" *ngFor="let ctrl of optionsArray.controls; let idx = index">
+            <label>Option {{ optionLabels[idx] }}</label>
+            <input type="text" [formControlName]="idx" [placeholder]="'Enter option ' + optionLabels[idx]" />
+          </div>
+        </div>
+
+        <div class="meta-row">
+          <div class="form-group">
+            <label for="correctOpt">Correct Answer</label>
+            <select id="correctOpt" formControlName="correctOptionIndex">
+              <option [ngValue]="0">Option A</option>
+              <option [ngValue]="1">Option B</option>
+              <option [ngValue]="2">Option C</option>
+              <option [ngValue]="3">Option D</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="marks">Marks</label>
+            <input id="marks" type="number" formControlName="marks" min="1" max="100" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          {{ saving ? 'Saving...' : (editingQuestionId ? 'Update Question' : 'Add Question') }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Questions List -->
+    <div class="questions-list">
+      <div class="empty-state card" *ngIf="questions.length === 0">
+        <h3>No Questions Added Yet</h3>
+        <p>Use the form above to add questions to this examination.</p>
+      </div>
+
+      <div class="card q-item" *ngFor="let q of questions; let i = index">
+        <div class="q-item-header">
+          <div>
+            <span class="badge badge-muted">Q{{ i + 1 }}</span>
+            <span class="badge badge-primary">{{ q.marks }} {{ q.marks === 1 ? 'Mark' : 'Marks' }}</span>
+          </div>
+          <div class="action-group">
+            <button type="button" class="btn btn-secondary btn-sm" (click)="startEdit(q)">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" (click)="deleteQuestion(q)">Delete</button>
+          </div>
+        </div>
+
+        <p class="q-item-text">{{ q.text }}</p>
+
+        <div class="q-item-options">
+          <div
+            class="q-opt"
+            *ngFor="let opt of q.options; let optIdx = index"
+            [class.correct]="optIdx === q.correctOptionIndex"
+          >
+            <strong>{{ optionLabels[optIdx] }}.</strong> {{ opt }}
+            <span class="correct-tag" *ngIf="optIdx === q.correctOptionIndex">Correct</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

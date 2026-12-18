@@ -1,0 +1,92 @@
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Available Examinations</h1>
+      <p>Select an examination below. Each examination is strictly timed for 30 minutes.</p>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" (click)="loadExams()" [disabled]="loading">
+      Refresh
+    </button>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+  <div class="card" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="empty-state card" *ngIf="!loading && exams.length === 0">
+    <h3>No Published Examinations</h3>
+    <p>Please check back later or contact an administrator.</p>
+  </div>
+
+  <div class="exam-grid" *ngIf="!loading && exams.length > 0">
+    <div class="exam-card card" *ngFor="let exam of exams">
+      <div class="exam-card-top">
+        <span class="badge badge-primary">30 Minutes</span>
+        <ng-container *ngIf="exam.attempt as att">
+          <span class="badge badge-warning" *ngIf="att.status === 'IN_PROGRESS' && !att.isExpired">
+            In Progress
+          </span>
+          <span
+            class="badge"
+            *ngIf="att.status !== 'IN_PROGRESS' || att.isExpired"
+            [ngClass]="att.result?.status === 'PASS' ? 'badge-success' : 'badge-danger'"
+          >
+            {{ att.result ? att.result.status + ' (' + att.result.percentage + '%)' : 'Expired' }}
+          </span>
+        </ng-container>
+        <span class="badge badge-muted" *ngIf="!exam.attempt">Not Started</span>
+      </div>
+
+      <h2>{{ exam.title }}</h2>
+      <p class="exam-desc">{{ exam.description || 'Timed multiple-choice assessment.' }}</p>
+
+      <div class="exam-meta">
+        <div>
+          <span class="meta-label">Questions</span>
+          <strong>{{ exam.questionCount }}</strong>
+        </div>
+        <div>
+          <span class="meta-label">Total Marks</span>
+          <strong>{{ exam.totalMarks }}</strong>
+        </div>
+        <div>
+          <span class="meta-label">Pass Criteria</span>
+          <strong>{{ exam.passingPercentage }}%</strong>
+        </div>
+      </div>
+
+      <div class="exam-actions">
+        <button
+          *ngIf="!exam.attempt"
+          type="button"
+          class="btn btn-primary"
+          [disabled]="startingExamId === exam.id"
+          (click)="startOrResume(exam)"
+        >
+          {{ startingExamId === exam.id ? 'Starting...' : 'Start Examination' }}
+        </button>
+
+        <button
+          *ngIf="exam.attempt && exam.attempt.status === 'IN_PROGRESS' && !exam.attempt.isExpired"
+          type="button"
+          class="btn btn-primary"
+          [disabled]="startingExamId === exam.id"
+          (click)="startOrResume(exam)"
+        >
+          {{ startingExamId === exam.id ? 'Resuming...' : 'Resume Examination' }}
+        </button>
+
+        <button
+          *ngIf="exam.attempt && (exam.attempt.status !== 'IN_PROGRESS' || exam.attempt.isExpired)"
+          type="button"
+          class="btn btn-secondary"
+          (click)="viewResult(exam.attempt.attemptId)"
+        >
+          View Result &amp; Breakdown
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

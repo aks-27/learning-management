@@ -1,0 +1,262 @@
+{
+  "info": {
+    "name": "Online Examination Portal API (MEAN Stack)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Complete Postman collection for Candidate Examination, Real-Time Activity Tracking, Automated Result Calculation, and Admin Management."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "examId", "value": "" },
+    { "key": "questionId", "value": "" },
+    { "key": "attemptId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        },
+        {
+          "name": "Register Candidate",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@examportal.com\",\n  \"password\": \"Candidate@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (Candidate or Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"candidate@examportal.com\",\n  \"password\": \"Candidate@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Candidate Examination",
+      "item": [
+        {
+          "name": "List Published Exams",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/exams"
+          }
+        },
+        {
+          "name": "Start or Resume Exam Attempt",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/attempts/start/{{examId}}"
+          }
+        },
+        {
+          "name": "Get Active Attempt State",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/attempts/{{attemptId}}"
+          }
+        },
+        {
+          "name": "Record Question View",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": \"{{questionId}}\",\n  \"questionIndex\": 1,\n  \"previousQuestionId\": \"\",\n  \"timeSpentDeltaMs\": 5000\n}"
+            },
+            "url": "{{baseUrl}}/attempts/{{attemptId}}/view"
+          }
+        },
+        {
+          "name": "Select or Change Answer",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": \"{{questionId}}\",\n  \"selectedOptionIndex\": 1,\n  \"timeSpentDeltaMs\": 3200\n}"
+            },
+            "url": "{{baseUrl}}/attempts/{{attemptId}}/answer"
+          }
+        },
+        {
+          "name": "Flush Activity Time Heartbeat",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"questionId\": \"{{questionId}}\",\n  \"timeSpentDeltaMs\": 15000,\n  \"currentQuestionIndex\": 0\n}"
+            },
+            "url": "{{baseUrl}}/attempts/{{attemptId}}/activity"
+          }
+        },
+        {
+          "name": "Submit Examination",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"MANUAL\"\n}"
+            },
+            "url": "{{baseUrl}}/attempts/{{attemptId}}/submit"
+          }
+        },
+        {
+          "name": "Get Attempt Result",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/attempts/{{attemptId}}/result"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Panel",
+      "item": [
+        {
+          "name": "List All Exams",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/exams"
+          }
+        },
+        {
+          "name": "Create Exam (30 mins enforced)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Node.js Architecture Exam\",\n  \"description\": \"30-minute assessment\",\n  \"durationMinutes\": 30,\n  \"passingPercentage\": 50,\n  \"isPublished\": false\n}"
+            },
+            "url": "{{baseUrl}}/admin/exams"
+          }
+        },
+        {
+          "name": "Get Exam with Questions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/exams/{{examId}}"
+          }
+        },
+        {
+          "name": "Update / Publish Exam",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"isPublished\": true\n}"
+            },
+            "url": "{{baseUrl}}/admin/exams/{{examId}}"
+          }
+        },
+        {
+          "name": "Add Question to Exam",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Which Express middleware parses JSON request bodies?\",\n  \"options\": [\"express.raw()\", \"express.json()\", \"express.text()\", \"express.static()\"],\n  \"correctOptionIndex\": 1,\n  \"marks\": 2\n}"
+            },
+            "url": "{{baseUrl}}/admin/exams/{{examId}}/questions"
+          }
+        },
+        {
+          "name": "Update Question",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"marks\": 3\n}"
+            },
+            "url": "{{baseUrl}}/admin/questions/{{questionId}}"
+          }
+        },
+        {
+          "name": "Delete Question",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/questions/{{questionId}}"
+          }
+        },
+        {
+          "name": "View All Candidate Results",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/results"
+          }
+        },
+        {
+          "name": "View Detailed Attempt Activity Log",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/attempts/{{attemptId}}/activity"
+          }
+        }
+      ]
+    }
+  ]
+}

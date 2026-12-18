@@ -1,0 +1,119 @@
+<div class="container">
+  <div class="top-nav">
+    <a routerLink="/candidate" class="btn btn-secondary btn-sm">&larr; Back to Examinations</a>
+  </div>
+
+  <div class="card" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && detail">
+    <div class="card result-hero">
+      <div class="hero-left">
+        <span
+          class="badge"
+          [ngClass]="detail.status === 'AUTO_SUBMITTED' ? 'badge-warning' : 'badge-primary'"
+        >
+          {{ detail.status === 'AUTO_SUBMITTED' ? 'Auto-Submitted (Timer Expired)' : 'Submitted' }}
+        </span>
+        <h1>{{ detail.exam.title }}</h1>
+        <p class="timestamps">
+          Started: {{ detail.startedAt | date:'medium' }} &bull;
+          Submitted: {{ detail.submittedAt | date:'medium' }}
+        </p>
+      </div>
+
+      <div class="hero-status">
+        <div
+          class="status-pill"
+          [ngClass]="detail.result.status === 'PASS' ? 'pass' : 'fail'"
+        >
+          {{ detail.result.status }}
+        </div>
+        <div class="percentage">{{ detail.result.percentage }}%</div>
+        <div class="pass-note">Passing criteria: {{ detail.exam.passingPercentage }}%</div>
+      </div>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card card">
+        <span class="stat-label">Total Questions</span>
+        <strong class="stat-value">{{ detail.result.totalQuestions }}</strong>
+      </div>
+      <div class="stat-card card">
+        <span class="stat-label">Attempted</span>
+        <strong class="stat-value">{{ detail.result.totalAttempted }}</strong>
+      </div>
+      <div class="stat-card card">
+        <span class="stat-label">Unanswered</span>
+        <strong class="stat-value">{{ detail.result.totalUnanswered }}</strong>
+      </div>
+      <div class="stat-card card">
+        <span class="stat-label">Correct Answers</span>
+        <strong class="stat-value text-success">{{ detail.result.totalCorrect }}</strong>
+      </div>
+      <div class="stat-card card">
+        <span class="stat-label">Incorrect Answers</span>
+        <strong class="stat-value text-danger">{{ detail.result.totalIncorrect }}</strong>
+      </div>
+      <div class="stat-card card">
+        <span class="stat-label">Marks Obtained</span>
+        <strong class="stat-value">{{ detail.result.marksObtained }} / {{ detail.result.totalMarks }}</strong>
+      </div>
+      <div class="stat-card card">
+        <span class="stat-label">Overall Percentage</span>
+        <strong class="stat-value">{{ detail.result.percentage }}%</strong>
+      </div>
+      <div class="stat-card card">
+        <span class="stat-label">Exam Status</span>
+        <strong
+          class="stat-value"
+          [ngClass]="detail.result.status === 'PASS' ? 'text-success' : 'text-danger'"
+        >
+          {{ detail.result.status }}
+        </strong>
+      </div>
+    </div>
+
+    <div class="card breakdown-card">
+      <h2>Question-by-Question Review</h2>
+      <div class="question-review" *ngFor="let q of detail.questionBreakdown">
+        <div class="qr-header">
+          <div class="qr-title">
+            <span class="q-num">Q{{ q.questionNumber }}</span>
+            <span>{{ q.text }}</span>
+          </div>
+          <div class="qr-badges">
+            <span class="badge badge-muted">Time: {{ formatDuration(q.timeSpentMs) }}</span>
+            <span class="badge badge-success" *ngIf="q.isCorrect">+{{ q.marksAwarded }}/{{ q.marks }}</span>
+            <span class="badge badge-danger" *ngIf="q.isAttempted && !q.isCorrect">0/{{ q.marks }}</span>
+            <span class="badge badge-warning" *ngIf="!q.isAttempted">Unanswered (0/{{ q.marks }})</span>
+          </div>
+        </div>
+
+        <div class="qr-options">
+          <div
+            class="qr-opt"
+            *ngFor="let opt of q.options; let idx = index"
+            [ngClass]="{
+              'is-correct': idx === q.correctOptionIndex,
+              'is-wrong': idx === q.selectedOptionIndex && idx !== q.correctOptionIndex
+            }"
+          >
+            <span class="opt-key">{{ optionLabels[idx] }}</span>
+            <span class="opt-text">{{ opt }}</span>
+            <span class="opt-tag" *ngIf="idx === q.correctOptionIndex">Correct Answer</span>
+            <span
+              class="opt-tag wrong"
+              *ngIf="idx === q.selectedOptionIndex && idx !== q.correctOptionIndex"
+            >
+              Your Selection
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

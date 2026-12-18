@@ -1,0 +1,35 @@
+<header class="navbar" *ngIf="user">
+  <div class="navbar-inner">
+    <a class="brand" [routerLink]="user.role === 'admin' ? '/admin' : '/candidate'">
+      <span class="brand-mark">EP</span>
+      <span class="brand-text">ExamPulse</span>
+    </a>
+
+    <nav class="nav-links" *ngIf="user.role === 'candidate'">
+      <a routerLink="/candidate" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Examinations
+      </a>
+    </nav>
+
+    <nav class="nav-links" *ngIf="user.role === 'admin'">
+      <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Manage Exams
+      </a>
+      <a routerLink="/admin/results" routerLinkActive="active">
+        Results &amp; Activity Logs
+      </a>
+    </nav>
+
+    <div class="user-menu">
+      <div class="user-meta">
+        <span class="user-name">{{ user.name }}</span>
+        <span class="badge" [ngClass]="user.role === 'admin' ? 'badge-primary' : 'badge-muted'">
+          {{ user.role | titlecase }}
+        </span>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="logout()">
+        Sign Out
+      </button>
+    </div>
+  </div>
+</header>

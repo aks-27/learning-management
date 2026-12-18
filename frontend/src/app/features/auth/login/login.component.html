@@ -1,0 +1,55 @@
+<div class="auth-wrapper">
+  <div class="auth-card card">
+    <div class="auth-header">
+      <div class="brand-badge">EP</div>
+      <h1>ExamPulse Portal</h1>
+      <p>Sign in to take timed examinations or manage assessments</p>
+    </div>
+
+    <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+        />
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" [disabled]="loading">
+        {{ loading ? 'Signing in...' : 'Sign In' }}
+      </button>
+    </form>
+
+    <div class="demo-box">
+      <span class="demo-title">Quick Demo Credentials</span>
+      <div class="demo-actions">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="fillDemo('candidate')">
+          Candidate Demo
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="fillDemo('admin')">
+          Admin Demo
+        </button>
+      </div>
+    </div>
+
+    <p class="auth-footer">
+      New candidate? <a routerLink="/register">Create an account</a>
+    </p>
+  </div>
+</div>

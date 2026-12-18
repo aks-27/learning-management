@@ -1,0 +1,35 @@
+{
+  "name": "online-exam-portal-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "ng": "node scripts/ng-cli.js",
+    "start": "node scripts/ng-cli.js serve --proxy-config proxy.conf.json",
+    "build": "node scripts/ng-cli.js build --prod",
+    "test": "node scripts/ng-cli.js test",
+    "lint": "node scripts/ng-cli.js lint"
+  },
+  "dependencies": {
+    "@angular/animations": "~10.2.5",
+    "@angular/common": "~10.2.5",
+    "@angular/compiler": "~10.2.5",
+    "@angular/core": "~10.2.5",
+    "@angular/forms": "~10.2.5",
+    "@angular/platform-browser": "~10.2.5",
+    "@angular/platform-browser-dynamic": "~10.2.5",
+    "@angular/router": "~10.2.5",
+    "rxjs": "~6.6.0",
+    "tslib": "^2.0.0",
+    "zone.js": "~0.10.2"
+  },
+  "devDependencies": {
+    "@angular-devkit/build-angular": "~0.1002.4",
+    "@angular/cli": "~10.2.4",
+    "@angular/compiler-cli": "~10.2.5",
+    "@types/node": "^12.11.1",
+    "typescript": "~4.0.2"
+  },
+  "overrides": {
+    "websocket-driver": "^0.7.4"
+  }
+}

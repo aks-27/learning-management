@@ -1,0 +1,130 @@
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Candidate Results &amp; Activity Logs</h1>
+      <p>Review examination scores, pass/fail outcomes, and inspect detailed candidate activity timelines.</p>
+    </div>
+    <a routerLink="/admin" class="btn btn-secondary">Back to Manage Exams</a>
+  </div>
+
+  <div class="card filter-bar">
+    <div class="form-group">
+      <label for="examFilter">Filter by Examination</label>
+      <select id="examFilter" [(ngModel)]="selectedExamId" (change)="loadResults()">
+        <option value="">All Examinations</option>
+        <option *ngFor="let e of exams" [value]="e.id">{{ e.title }}</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="statusFilter">Attempt Status</label>
+      <select id="statusFilter" [(ngModel)]="selectedStatus" (change)="loadResults()">
+        <option value="">All Statuses</option>
+        <option value="SUBMITTED">Submitted</option>
+        <option value="AUTO_SUBMITTED">Auto-Submitted</option>
+        <option value="IN_PROGRESS">In Progress</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="searchBox">Search Candidate</label>
+      <input
+        id="searchBox"
+        type="text"
+        [(ngModel)]="searchText"
+        (ngModelChange)="applySearch()"
+        placeholder="Name, email, or exam..."
+      />
+    </div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+  <div class="card" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="card table-card" *ngIf="!loading">
+    <div class="empty-state" *ngIf="filteredResults.length === 0">
+      <h3>No Examination Attempts Found</h3>
+      <p>Candidate results and activity logs will appear here once candidates start an examination.</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="filteredResults.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Examination</th>
+            <th>Submission</th>
+            <th>Attempted</th>
+            <th>Marks</th>
+            <th>Percentage</th>
+            <th>Outcome</th>
+            <th>Activity Log</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let row of filteredResults">
+            <td>
+              <strong>{{ row.candidate?.name || 'Unknown' }}</strong>
+              <div class="sub-text">{{ row.candidate?.email }}</div>
+            </td>
+            <td>{{ row.exam?.title || 'Deleted Exam' }}</td>
+            <td>
+              <span
+                class="badge"
+                [ngClass]="{
+                  'badge-primary': row.status === 'SUBMITTED',
+                  'badge-warning': row.status === 'AUTO_SUBMITTED',
+                  'badge-muted': row.status === 'IN_PROGRESS'
+                }"
+              >
+                {{ row.status }}
+              </span>
+              <div class="sub-text" *ngIf="row.submittedAt">
+                {{ row.submittedAt | date:'short' }}
+              </div>
+            </td>
+            <td>
+              <ng-container *ngIf="row.result; else inProgressViewed">
+                {{ row.result.totalAttempted }} / {{ row.result.totalQuestions }}
+              </ng-container>
+              <ng-template #inProgressViewed>
+                Viewed {{ row.questionsViewedCount }} / {{ row.totalQuestionsCount }}
+              </ng-template>
+            </td>
+            <td>
+              <strong *ngIf="row.result">
+                {{ row.result.marksObtained }} / {{ row.result.totalMarks }}
+              </strong>
+              <span *ngIf="!row.result">&mdash;</span>
+            </td>
+            <td>
+              <strong *ngIf="row.result">{{ row.result.percentage }}%</strong>
+              <span *ngIf="!row.result">&mdash;</span>
+            </td>
+            <td>
+              <span
+                *ngIf="row.result"
+                class="badge"
+                [ngClass]="row.result.status === 'PASS' ? 'badge-success' : 'badge-danger'"
+              >
+                {{ row.result.status }}
+              </span>
+              <span *ngIf="!row.result" class="badge badge-muted">Pending</span>
+            </td>
+            <td>
+              <a
+                [routerLink]="['/admin/attempts', row.attemptId, 'activity']"
+                class="btn btn-primary btn-sm"
+              >
+                Inspect Activity
+              </a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,123 @@
+<div class="container">
+  <div class="page-header">
+    <div>
+      <h1>Examination Management</h1>
+      <p>Create 30-minute examinations, configure questions, and monitor candidate performance.</p>
+    </div>
+    <div class="header-actions">
+      <a routerLink="/admin/results" class="btn btn-secondary">View Results &amp; Activity Logs</a>
+      <button type="button" class="btn btn-primary" (click)="openCreateForm()">+ Create Examination</button>
+    </div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+  <div class="alert alert-success" *ngIf="successMsg">{{ successMsg }}</div>
+
+  <!-- Create / Edit Exam Panel -->
+  <div class="card form-panel" *ngIf="showForm">
+    <div class="panel-header">
+      <h2>{{ editingExamId ? 'Edit Examination' : 'Create New Examination' }}</h2>
+      <button type="button" class="btn btn-secondary btn-sm" (click)="closeForm()">Cancel</button>
+    </div>
+
+    <form [formGroup]="examForm" (ngSubmit)="saveExam()">
+      <div class="form-row">
+        <div class="form-group flex-2">
+          <label for="title">Examination Title</label>
+          <input id="title" type="text" formControlName="title" placeholder="e.g., MEAN Stack Assessment" />
+        </div>
+
+        <div class="form-group">
+          <label for="durationMinutes">Duration (Fixed)</label>
+          <input id="durationMinutes" type="number" formControlName="durationMinutes" />
+        </div>
+
+        <div class="form-group">
+          <label for="passingPercentage">Pass Percentage (%)</label>
+          <input id="passingPercentage" type="number" formControlName="passingPercentage" min="1" max="100" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" rows="2" formControlName="description" placeholder="Brief overview for candidates"></textarea>
+      </div>
+
+      <div class="checkbox-row">
+        <label>
+          <input type="checkbox" formControlName="isPublished" />
+          Publish immediately (requires at least 1 question)
+        </label>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          {{ saving ? 'Saving...' : (editingExamId ? 'Save Changes' : 'Create Examination') }}
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Exams Table -->
+  <div class="card" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="card table-card" *ngIf="!loading">
+    <div class="empty-state" *ngIf="exams.length === 0">
+      <h3>No Examinations Yet</h3>
+      <p>Create your first 30-minute examination to get started.</p>
+    </div>
+
+    <div class="table-responsive" *ngIf="exams.length > 0">
+      <table>
+        <thead>
+          <tr>
+            <th>Examination</th>
+            <th>Duration</th>
+            <th>Questions</th>
+            <th>Total Marks</th>
+            <th>Pass %</th>
+            <th>Attempts</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let exam of exams">
+            <td>
+              <strong>{{ exam.title }}</strong>
+              <div class="sub-text">{{ exam.description }}</div>
+            </td>
+            <td>{{ exam.durationMinutes }} min</td>
+            <td>{{ exam.questionCount || 0 }}</td>
+            <td>{{ exam.totalMarks || 0 }}</td>
+            <td>{{ exam.passingPercentage }}%</td>
+            <td>{{ exam.submittedCount || 0 }} / {{ exam.attemptCount || 0 }}</td>
+            <td>
+              <span class="badge" [ngClass]="exam.isPublished ? 'badge-success' : 'badge-warning'">
+                {{ exam.isPublished ? 'Published' : 'Draft' }}
+              </span>
+            </td>
+            <td>
+              <div class="action-group">
+                <a [routerLink]="['/admin/exams', exam.id, 'questions']" class="btn btn-primary btn-sm">
+                  Questions
+                </a>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="openEditForm(exam)">
+                  Edit
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="togglePublish(exam)">
+                  {{ exam.isPublished ? 'Unpublish' : 'Publish' }}
+                </button>
+                <button type="button" class="btn btn-danger btn-sm" (click)="deleteExam(exam)">
+                  Delete
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

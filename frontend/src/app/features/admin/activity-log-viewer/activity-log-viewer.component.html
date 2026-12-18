@@ -1,0 +1,139 @@
+<div class="container">
+  <div class="top-nav">
+    <a routerLink="/admin/results" class="btn btn-secondary btn-sm">&larr; Back to Results</a>
+  </div>
+
+  <div class="card" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && report">
+    <div class="card summary-header">
+      <div>
+        <span class="badge badge-primary">Candidate Activity Audit</span>
+        <h1>{{ report.candidate?.name }} ({{ report.candidate?.email }})</h1>
+        <p class="exam-sub">
+          Examination: <strong>{{ report.exam?.title }}</strong> &bull;
+          Status: <strong>{{ report.status }}</strong>
+        </p>
+        <p class="time-sub">
+          Started: {{ report.startedAt | date:'medium' }} &bull;
+          Expires: {{ report.expiresAt | date:'medium' }}
+          <ng-container *ngIf="report.submittedAt">
+            &bull; Submitted: {{ report.submittedAt | date:'medium' }}
+          </ng-container>
+        </p>
+      </div>
+
+      <div class="score-box" *ngIf="report.result">
+        <div
+          class="badge"
+          [ngClass]="report.result.status === 'PASS' ? 'badge-success' : 'badge-danger'"
+        >
+          {{ report.result.status }}
+        </div>
+        <div class="score-big">{{ report.result.percentage }}%</div>
+        <div class="score-meta">
+          {{ report.result.marksObtained }} / {{ report.result.totalMarks }} Marks
+          ({{ report.result.totalCorrect }} Correct, {{ report.result.totalIncorrect }} Incorrect,
+          {{ report.result.totalUnanswered }} Unanswered)
+        </div>
+      </div>
+    </div>
+
+    <!-- Per-Question Activity Summary -->
+    <div class="card section-card">
+      <h2>Per-Question Activity &amp; Time Breakdown</h2>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Question</th>
+              <th>Viewed</th>
+              <th>Attempted</th>
+              <th>Selected</th>
+              <th>Correct</th>
+              <th>Time Spent</th>
+              <th>Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let q of report.questionActivitySummary">
+              <td><strong>Q{{ q.questionNumber }}</strong></td>
+              <td class="q-col">{{ q.text }}</td>
+              <td>
+                <span class="badge" [ngClass]="q.isViewed ? 'badge-primary' : 'badge-muted'">
+                  {{ q.isViewed ? 'Yes' : 'No' }}
+                </span>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="q.isAttempted ? 'badge-success' : 'badge-warning'">
+                  {{ q.isAttempted ? 'Attempted' : 'Not Attempted' }}
+                </span>
+              </td>
+              <td>{{ formatOption(q.selectedOptionIndex) }}</td>
+              <td>{{ formatOption(q.correctOptionIndex) }}</td>
+              <td><strong>{{ formatDuration(q.timeSpentMs) }}</strong></td>
+              <td>
+                <span class="badge badge-success" *ngIf="q.isCorrect">Correct (+{{ q.marks }})</span>
+                <span class="badge badge-danger" *ngIf="q.isAttempted && !q.isCorrect">Incorrect</span>
+                <span class="badge badge-muted" *ngIf="!q.isAttempted">Unanswered</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Chronological Activity Event Timeline -->
+    <div class="card section-card">
+      <h2>Chronological Activity Timeline ({{ report.activityLogs.length }} Events)</h2>
+      <div class="timeline">
+        <div class="timeline-item" *ngFor="let log of report.activityLogs">
+          <div class="timeline-time">{{ log.timestamp | date:'mediumTime' }}</div>
+          <div class="timeline-body">
+            <span
+              class="badge"
+              [ngClass]="{
+                'badge-primary': log.eventType === 'EXAM_STARTED' || log.eventType === 'EXAM_RESUMED',
+                'badge-muted': log.eventType === 'QUESTION_VIEWED',
+                'badge-success': log.eventType === 'ANSWER_SELECTED' || log.eventType === 'EXAM_SUBMITTED',
+                'badge-warning': log.eventType === 'ANSWER_CHANGED' || log.eventType === 'EXAM_AUTO_SUBMITTED'
+              }"
+            >
+              {{ log.eventType }}
+            </span>
+
+            <span class="log-detail" *ngIf="log.questionNumber">
+              Question {{ log.questionNumber }}
+            </span>
+
+            <span class="log-detail" *ngIf="log.eventType === 'ANSWER_SELECTED'">
+              &mdash; Selected {{ formatOption(log.selectedOptionIndex) }}
+            </span>
+
+            <span class="log-detail" *ngIf="log.eventType === 'ANSWER_CHANGED'">
+              &mdash; Changed from {{ formatOption(log.previousOptionIndex) }} to
+              {{ formatOption(log.selectedOptionIndex) }}
+            </span>
+
+            <span class="log-detail" *ngIf="log.timeSpentMs">
+              &bull; Time logged: {{ formatDuration(log.timeSpentMs) }}
+            </span>
+
+            <span class="log-detail muted" *ngIf="log.eventType === 'EXAM_RESUMED'">
+              &bull; Remaining: {{ log.metadata?.remainingSeconds }}s (Resumed at Q{{ (log.metadata?.lastQuestionIndex || 0) + 1 }})
+            </span>
+
+            <span class="log-detail muted" *ngIf="log.eventType === 'EXAM_SUBMITTED' || log.eventType === 'EXAM_AUTO_SUBMITTED'">
+              &bull; Reason: {{ log.metadata?.reason }} &bull; Score: {{ log.metadata?.marksObtained }} ({{ log.metadata?.percentage }}%)
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+</div>

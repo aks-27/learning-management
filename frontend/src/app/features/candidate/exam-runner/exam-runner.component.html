@@ -1,0 +1,180 @@
+<div class="container">
+  <div class="card" *ngIf="loading">
+    <div class="spinner"></div>
+  </div>
+
+  <div class="alert alert-error" *ngIf="error">{{ error }}</div>
+
+  <ng-container *ngIf="!loading && attempt && currentQuestion as q">
+    <div class="exam-topbar card">
+      <div class="exam-heading">
+        <h1>{{ attempt.examTitle }}</h1>
+        <span class="sub">
+          Total Questions: <strong>{{ attempt.totalQuestions }}</strong> &bull;
+          Answered: <strong>{{ answeredCount }}</strong> / {{ attempt.totalQuestions }}
+        </span>
+      </div>
+
+      <div class="topbar-right">
+        <div
+          class="timer-box"
+          [ngClass]="{
+            'timer-warning': remainingSeconds <= 300 && remainingSeconds > 60,
+            'timer-critical': remainingSeconds <= 60
+          }"
+        >
+          <span class="timer-label">Time Remaining</span>
+          <span class="timer-value">{{ formattedTime }}</span>
+        </div>
+
+        <button
+          type="button"
+          class="btn btn-success"
+          [disabled]="submitting"
+          (click)="openSubmitConfirm()"
+        >
+          {{ submitting ? 'Submitting...' : 'Submit Exam' }}
+        </button>
+      </div>
+    </div>
+
+    <div class="exam-layout">
+      <!-- Question Card -->
+      <div class="question-panel card">
+        <div class="q-header">
+          <div class="q-counter">
+            Question <strong>{{ currentIndex + 1 }}</strong> of {{ attempt.totalQuestions }}
+          </div>
+          <div class="q-badges">
+            <span class="badge badge-primary">{{ q.marks }} {{ q.marks === 1 ? 'Mark' : 'Marks' }}</span>
+            <span class="save-indicator" *ngIf="savingAnswer">Saving...</span>
+            <span class="save-indicator saved" *ngIf="!savingAnswer && statusNotice">{{ statusNotice }}</span>
+          </div>
+        </div>
+
+        <div class="q-text">{{ q.text }}</div>
+
+        <div class="options-list">
+          <button
+            type="button"
+            class="option-btn"
+            *ngFor="let opt of q.options; let idx = index"
+            [class.selected]="answers[q.id] === idx"
+            [disabled]="submitting || remainingSeconds <= 0"
+            (click)="selectOption(idx)"
+          >
+            <span class="option-letter">{{ optionLabels[idx] }}</span>
+            <span class="option-label">{{ opt }}</span>
+            <span class="option-check" *ngIf="answers[q.id] === idx">Selected</span>
+          </button>
+        </div>
+
+        <div class="q-footer">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            [disabled]="currentIndex === 0 || submitting"
+            (click)="previousQuestion()"
+          >
+            &larr; Previous
+          </button>
+
+          <div class="footer-right">
+            <button
+              *ngIf="currentIndex < attempt.questions.length - 1"
+              type="button"
+              class="btn btn-primary"
+              [disabled]="submitting"
+              (click)="nextQuestion()"
+            >
+              Next &rarr;
+            </button>
+            <button
+              *ngIf="currentIndex === attempt.questions.length - 1"
+              type="button"
+              class="btn btn-success"
+              [disabled]="submitting"
+              (click)="openSubmitConfirm()"
+            >
+              Review &amp; Submit
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Question Navigator -->
+      <aside class="navigator-panel card">
+        <h3>Question Navigator</h3>
+        <div class="nav-legend">
+          <span><i class="dot current"></i> Current</span>
+          <span><i class="dot answered"></i> Answered</span>
+          <span><i class="dot viewed"></i> Viewed</span>
+          <span><i class="dot unvisited"></i> Not Visited</span>
+        </div>
+
+        <div class="nav-grid">
+          <button
+            type="button"
+            class="nav-item"
+            *ngFor="let item of attempt.questions; let idx = index"
+            [ngClass]="{
+              'is-current': idx === currentIndex,
+              'is-answered': answers[item.id] !== undefined,
+              'is-viewed': answers[item.id] === undefined && viewedSet.has(item.id)
+            }"
+            (click)="goToQuestion(idx)"
+          >
+            {{ idx + 1 }}
+          </button>
+        </div>
+
+        <div class="nav-summary">
+          <div>
+            <span>Answered</span>
+            <strong>{{ answeredCount }}</strong>
+          </div>
+          <div>
+            <span>Unanswered</span>
+            <strong>{{ unansweredCount }}</strong>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </ng-container>
+</div>
+
+<!-- Confirmation Modal -->
+<div class="modal-backdrop" *ngIf="showConfirmModal">
+  <div class="modal-card card">
+    <h2>Submit Examination?</h2>
+    <p>Once submitted, you cannot change your answers or reopen this examination.</p>
+
+    <div class="modal-stats">
+      <div>
+        <span>Total Questions</span>
+        <strong>{{ attempt?.totalQuestions }}</strong>
+      </div>
+      <div>
+        <span>Answered</span>
+        <strong class="text-success">{{ answeredCount }}</strong>
+      </div>
+      <div>
+        <span>Unanswered</span>
+        <strong class="text-danger">{{ unansweredCount }}</strong>
+      </div>
+      <div>
+        <span>Time Remaining</span>
+        <strong>{{ formattedTime }}</strong>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn btn-secondary" (click)="cancelSubmit()">
+        Continue Exam
+      </button>
+      <button type="button" class="btn btn-success" (click)="confirmSubmit()">
+        Confirm &amp; Submit
+      </button>
+    </div>
+  </div>
+</div>
